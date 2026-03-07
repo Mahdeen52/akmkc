@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'dart:ui';
+import 'package:dashboard/notifications/notification_service.dart';
 import '../theme_provider.dart';
 
 class CreditScreen extends StatefulWidget {
@@ -48,93 +49,10 @@ class _CreditScreenState extends State<CreditScreen> with SingleTickerProviderSt
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         title: const Text('Credit Status'),
+        automaticallyImplyLeading: true,
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        leading: Container(
-          margin: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: isDark ? Colors.black45 : Colors.white54,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new, size: 18),
-            onPressed: () => Navigator.pop(context),
-          ),
-        ),
-        actions: [
-          Container(
-             margin: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: isDark ? Colors.black45 : Colors.white54,
-                borderRadius: BorderRadius.circular(12),
-              ),
-            child: IconButton(
-              icon: Icon(Icons.shopping_cart_outlined, color: isDark ? Colors.white : Colors.black, size: 20),
-              tooltip: 'Due Payments',
-              onPressed: () => Navigator.pushNamed(context, '/due-payment'),
-            ),
-          ),
-          Container(
-             margin: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: isDark ? Colors.black45 : Colors.white54,
-                borderRadius: BorderRadius.circular(12),
-              ),
-            child: IconButton(
-              icon: Icon(Icons.receipt_long_rounded, color: isDark ? Colors.white : Colors.black, size: 20),
-              tooltip: 'Transactions',
-              onPressed: () => Navigator.pushNamed(context, '/'),
-            ),
-          ),
-          Container(
-             margin: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: isDark ? Colors.black45 : Colors.white54,
-                borderRadius: BorderRadius.circular(12),
-              ),
-            child: IconButton(
-              icon: Icon(Icons.verified_user_outlined, color: isDark ? Colors.white : Colors.black, size: 20),
-              tooltip: 'KYC Verification',
-              onPressed: () => Navigator.pushNamed(context, '/kyc'),
-            ),
-          ),
-          Container(
-             margin: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: isDark ? Colors.black45 : Colors.white54,
-                borderRadius: BorderRadius.circular(12),
-              ),
-            child: IconButton(
-              icon: Icon(Icons.person_outline_rounded, color: isDark ? Colors.white : Colors.black, size: 20),
-              tooltip: 'Profile / Register',
-              onPressed: () => Navigator.pushNamed(context, '/register'),
-            ),
-          ),
-          Container(
-             margin: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: isDark ? Colors.black45 : Colors.white54,
-                borderRadius: BorderRadius.circular(12),
-              ),
-            child: IconButton(
-              icon: Icon(Icons.warning_amber_rounded, color: _isBlocked ? Colors.red : (isDark ? Colors.white : Colors.black), size: 20),
-              tooltip: 'Simulate Block',
-              onPressed: () => setState(() => _isBlocked = !_isBlocked),
-            ),
-          ),
-          Container(
-             margin: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: isDark ? Colors.black45 : Colors.white54,
-                borderRadius: BorderRadius.circular(12),
-              ),
-            child: IconButton(
-              icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode, size: 20),
-              onPressed: () => themeNotifier.value = isDark ? ThemeMode.light : ThemeMode.dark,
-            ),
-          ),
-        ],
       ),
       body: Container(
         decoration: BoxDecoration(
@@ -161,22 +79,13 @@ class _CreditScreenState extends State<CreditScreen> with SingleTickerProviderSt
                     const SizedBox(height: 30),
                     
                     // 2. Restrictions Header
-                    Row(
-                      children: [
-                        Icon(
-                          _isBlocked ? Icons.gpp_bad_outlined : Icons.gpp_good_outlined, 
-                          color: _isBlocked ? Colors.red : Colors.redAccent
-                        ), 
-                        const SizedBox(width: 8),
-                        Text(
-                          _isBlocked ? 'Account Blocked' : 'Active Restrictions',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: isDark ? Colors.white : Colors.black87,
-                          ),
-                        ),
-                      ],
+                    Text(
+                      _isBlocked ? 'Account Blocked' : 'Active Restrictions',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: isDark ? Colors.white : Colors.black87,
+                      ),
                     ),
                     const SizedBox(height: 16),
                     
@@ -193,7 +102,6 @@ class _CreditScreenState extends State<CreditScreen> with SingleTickerProviderSt
                              'Max Payment',
                              '৳20,000',
                              'Per Transaction',
-                             Icons.payment,
                              Colors.redAccent, // Red
                              isDark,
                              'Maximum amount allowed for a single transaction.',
@@ -203,7 +111,6 @@ class _CreditScreenState extends State<CreditScreen> with SingleTickerProviderSt
                              'Daily Limit',
                              '5',
                              'Transactions/Day',
-                             Icons.calendar_today,
                              Colors.redAccent, // Red
                              isDark,
                              'Maximum number of transactions allowed per day.',
@@ -213,7 +120,6 @@ class _CreditScreenState extends State<CreditScreen> with SingleTickerProviderSt
                              'Monthly Limit',
                              '৳1,00,000',
                              'Total Spend',
-                             Icons.calendar_month,
                              Colors.redAccent, // Red
                              isDark,
                              'Total spending limit for the current calendar month.',
@@ -223,7 +129,6 @@ class _CreditScreenState extends State<CreditScreen> with SingleTickerProviderSt
                              'Status',
                              _isBlocked ? 'Blocked' : 'Active',
                              _isBlocked ? 'Contact Support' : 'Account Good',
-                             _isBlocked ? Icons.block : Icons.verified_user,
                              _isBlocked ? Colors.red : Colors.green, // Red if blocked
                              isDark,
                              _isBlocked 
@@ -346,7 +251,6 @@ class _CreditScreenState extends State<CreditScreen> with SingleTickerProviderSt
       String title, 
       String value, 
       String sub, 
-      IconData icon, 
       Color color, 
       bool isDark,
       String detailText,
@@ -375,7 +279,6 @@ class _CreditScreenState extends State<CreditScreen> with SingleTickerProviderSt
                         color: color.withOpacity(0.1),
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(icon, color: color, size: 28),
                     ),
                     const SizedBox(width: 16),
                     Column(
@@ -460,14 +363,6 @@ class _CreditScreenState extends State<CreditScreen> with SingleTickerProviderSt
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: color.withOpacity(0.1),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(icon, color: color, size: 24),
-                ),
                 const Spacer(),
                 Text(
                   value,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:dashboard/notifications/notification_service.dart';
 import 'mock_data.dart';
 import '../theme_provider.dart'; // Import from parent folder
 import 'transaction_model.dart';
@@ -30,36 +31,17 @@ class TransactionScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Transactions'),
+        automaticallyImplyLeading: true,
         centerTitle: false,
         elevation: 0,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.shopping_cart_outlined, color: Colors.green),
-            tooltip: 'Due Payments',
-            onPressed: () => Navigator.pushNamed(context, '/due-payment'),
-          ),
-          IconButton(
-            icon: const Icon(Icons.credit_card, color: Colors.blueAccent),
-            tooltip: 'Credit Status',
-            onPressed: () => Navigator.pushNamed(context, '/credit'),
-          ),
-          IconButton(
-            icon: const Icon(Icons.verified_user_outlined, color: Colors.orange),
-            tooltip: 'KYC Verification',
-            onPressed: () => Navigator.pushNamed(context, '/kyc'),
-          ),
-          IconButton(
-            icon: const Icon(Icons.person_outline_rounded, color: Colors.deepPurple),
-            tooltip: 'Profile / Register',
-            onPressed: () => Navigator.pushNamed(context, '/register'),
-          ),
-          IconButton(
-            icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
-            onPressed: () {
-              themeNotifier.value = isDark ? ThemeMode.light : ThemeMode.dark;
-            },
-          ),
-        ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () {
+          Navigator.pushNamed(context, '/donation');
+        },
+        label: const Text('Community Help'),
+        backgroundColor: Colors.pinkAccent,
+        foregroundColor: Colors.white,
       ),
       body: Column(
         children: [
@@ -151,8 +133,6 @@ class TransactionScreen extends StatelessWidget {
                                 color: Colors.green,
                               ),
                             ),
-                            const SizedBox(width: 4),
-                            Icon(Icons.info_outline, size: 16, color: Colors.grey[500]), // Info icon
                           ],
                         ),
                       ],
@@ -387,13 +367,7 @@ class _HoverableTransactionCardState extends State<HoverableTransactionCard> {
                             Text(isCredit ? 'Method' : 'Qty', style: TextStyle(color: subTextColor, fontSize: 11, fontWeight: FontWeight.w600)),
                             const SizedBox(height: 6),
                             isCredit && t.paymentMethod != null 
-                            ? Row(
-                                children: [
-                                  Icon(Icons.payment, size: 14, color: isDark ? Colors.white70 : Colors.black54),
-                                  const SizedBox(width: 4),
-                                  Text(t.paymentMethod!, style: TextStyle(fontSize: 14, color: isDark ? Colors.white70 : Colors.black54)),
-                                ],
-                              )
+                            ? Text(t.paymentMethod!, style: TextStyle(fontSize: 14, color: isDark ? Colors.white70 : Colors.black54))
                             : Text(t.quantity, style: TextStyle(fontSize: 14, color: isDark ? Colors.white70 : Colors.black54)),
                           ],
                         ),

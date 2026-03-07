@@ -6,90 +6,50 @@ import './Login.css';
 const Login = () => {
     const navigate = useNavigate();
     const { login } = useAuth();
-
-    const [role, setRole] = useState('admin'); // 'admin' or 'merchant'
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
 
     const handleLogin = (e) => {
         e.preventDefault();
 
-        if (role === 'admin') {
-            if (username === 'admin' && password === 'admin') {
-                login('admin');
-                navigate('/dashboard', { replace: true });
-            } else {
-                alert('Invalid credentials! Please use correct admin username and access key.');
-            }
-        } else if (role === 'merchant') {
-            if (username === 'admin' && password === 'admin') {
-                login('merchant');
-                navigate('/merchant/dashboard', { replace: true });
-            } else {
-                alert('Invalid credentials! Default is admin/admin');
-            }
+        if (username === 'admin' && password === 'admin123') {
+            login();
+            navigate('/dashboard', { replace: true });
+        } else {
+            alert('Invalid credentials! Please use correct admin username and access key.');
         }
     };
 
-    const isAdmin = role === 'admin';
-
     return (
-        <div className="login-wrapper">
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', height: '100vh', justifyContent: 'center' }}>
             <div className="login-container">
-                <div className={`info-side ${isAdmin ? 'admin-theme' : 'merchant-theme'}`}>
+                <div className="info-side">
                     <h1>YouNeed</h1>
-                    <p>{isAdmin ? 'Admin Control Center' : 'Merchant Portal'}</p>
-                    <small style={{ marginTop: 'auto', opacity: 0.8 }}>
-                        {isAdmin ? 'Secure encrypted login for authorized personnel only.' : 'Manage your store, products, and orders securely.'}
-                    </small>
+                    <p>Admin Control Center</p>
+                    <small style={{ marginTop: 'auto', opacity: 0.8 }}>Secure encrypted login for authorized personnel only.</small>
                 </div>
                 <div className="form-side">
-
-                    <div className="role-toggle-container">
-                        <button
-                            className={`role-toggle-btn ${isAdmin ? 'active admin-role' : ''}`}
-                            onClick={() => { setRole('admin'); setUsername(''); setPassword(''); }}
-                            type="button"
-                        >
-                            Admin
-                        </button>
-                        <button
-                            className={`role-toggle-btn ${!isAdmin ? 'active merchant-role' : ''}`}
-                            onClick={() => { setRole('merchant'); setUsername(''); setPassword(''); }}
-                            type="button"
-                        >
-                            Merchant
-                        </button>
-                    </div>
-
-                    <h2 className={isAdmin ? 'admin-theme-text' : 'merchant-theme-text'}>
-                        {isAdmin ? 'Admin Login' : 'Merchant Login'}
-                    </h2>
-
+                    <h2>Admin Login</h2>
                     <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column' }}>
                         <input
                             type="text"
-                            className={`login-input ${isAdmin ? 'admin-theme-focus' : 'merchant-theme-focus'}`}
-                            placeholder={isAdmin ? "Admin Username" : "Username / Email"}
+                            className="login-input"
+                            placeholder="Admin Username"
                             value={username}
                             onChange={(e) => setUsername(e.target.value)}
-                            required
                         />
                         <input
                             type="password"
-                            className={`login-input ${isAdmin ? 'admin-theme-focus' : 'merchant-theme-focus'}`}
-                            placeholder={isAdmin ? "Access Key" : "Password"}
+                            className="login-input"
+                            placeholder="Access Key"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            required
                         />
-                        <button type="submit" className={`submit-btn ${isAdmin ? 'admin-theme-btn' : 'merchant-theme-btn'}`}>
-                            {isAdmin ? 'Enter Dashboard' : 'Login'}
-                        </button>
+                        <button type="submit" className="admin-btn">Enter Dashboard</button>
                     </form>
                 </div>
             </div>
-            <footer className="login-footer">
+            <footer style={{ marginTop: '20px', fontSize: '13px', color: '#6b7280' }}>
                 &copy; 2025 All Rights Reserved
             </footer>
         </div>

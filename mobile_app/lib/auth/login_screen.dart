@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
+import '../widgets/top_notification.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -64,26 +65,12 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
         
         if (result['success'] == true) {
           // Show success
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(result['message'] ?? 'Login Successful!'),
-              backgroundColor: Colors.green,
-              behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-            ),
-          );
-          // Navigate to due payment dashboard
-          Navigator.pushReplacementNamed(context, '/due-payment');
+          TopNotification.show(context, result['message'] ?? 'Login Successful!', type: TopNotificationType.success);
+          // Navigate to products after login
+          Navigator.pushReplacementNamed(context, '/products');
         } else {
           // Show error
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(result['message'] ?? 'Login failed'),
-              backgroundColor: Colors.redAccent,
-              behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-            ),
-          );
+          TopNotification.show(context, result['message'] ?? 'Login failed', type: TopNotificationType.error);
         }
       }
     }
@@ -106,60 +93,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        actions: [
-          Container(
-            margin: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: isDark ? Colors.black45 : Colors.white54,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: IconButton(
-              icon: const Icon(Icons.shopping_cart_outlined, size: 20),
-              tooltip: 'Due Payments',
-              onPressed: () => Navigator.pushNamed(context, '/due-payment'),
-            ),
-          ),
-          Container(
-            margin: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: isDark ? Colors.black45 : Colors.white54,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: IconButton(
-              icon: const Icon(Icons.receipt_long_rounded, size: 20),
-              tooltip: 'Transactions',
-              onPressed: () => Navigator.pushNamed(context, '/'),
-            ),
-          ),
-          Container(
-            margin: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: isDark ? Colors.black45 : Colors.white54,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: IconButton(
-              icon: const Icon(Icons.credit_card_rounded, size: 20),
-              tooltip: 'Credit Status',
-              onPressed: () => Navigator.pushNamed(context, '/credit'),
-            ),
-          ),
-          Container(
-            margin: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: isDark ? Colors.black45 : Colors.white54,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: IconButton(
-              icon: const Icon(Icons.verified_user_outlined, size: 20),
-              tooltip: 'KYC Verification',
-              onPressed: () => Navigator.pushNamed(context, '/kyc'),
-            ),
-          ),
-        ],
+        automaticallyImplyLeading: false,
       ),
       body: Container(
         decoration: BoxDecoration(

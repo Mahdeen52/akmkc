@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../services/kyc_service.dart';
 import '../theme_provider.dart';
+import '../widgets/top_notification.dart';
 
 class KycScreen extends StatefulWidget {
   const KycScreen({super.key});
@@ -71,12 +72,7 @@ class _KycScreenState extends State<KycScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to pick image: ${e.toString()}'),
-            backgroundColor: Colors.redAccent,
-          ),
-        );
+        TopNotification.show(context, 'Failed to pick image: ${e.toString()}', type: TopNotificationType.error);
       }
     }
   }
@@ -127,12 +123,7 @@ class _KycScreenState extends State<KycScreen> {
       setState(() => _isSubmitting = false);
 
       if (result['success'] == true) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(result['message'] ?? 'KYC submitted successfully'),
-            backgroundColor: Colors.green,
-          ),
-        );
+        TopNotification.show(context, result['message'] ?? 'KYC submitted successfully', type: TopNotificationType.success);
         _loadKYCStatus();
         _clearForm();
       } else {
@@ -142,12 +133,7 @@ class _KycScreenState extends State<KycScreen> {
   }
 
   void _showError(String message) {
-     ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: Colors.redAccent,
-        ),
-      );
+     TopNotification.show(context, message, type: TopNotificationType.error);
   }
 
   void _clearForm() {
@@ -188,73 +174,10 @@ class _KycScreenState extends State<KycScreen> {
           style: TextStyle(
             color: textColor,
             fontWeight: FontWeight.w700,
-            fontSize: 18,
           ),
         ),
+        automaticallyImplyLeading: false,
         centerTitle: true,
-        actions: [
-          Container(
-            margin: const EdgeInsets.only(right: 8),
-            decoration: BoxDecoration(
-              color: cardColor,
-              shape: BoxShape.circle,
-            ),
-            child: IconButton(
-              icon: Icon(Icons.shopping_cart_outlined, color: textColor, size: 20),
-              tooltip: 'Due Payments',
-              onPressed: () => Navigator.pushNamed(context, '/due-payment'),
-            ),
-          ),
-          Container(
-            margin: const EdgeInsets.only(right: 8),
-            decoration: BoxDecoration(
-              color: cardColor,
-              shape: BoxShape.circle,
-            ),
-            child: IconButton(
-              icon: Icon(Icons.receipt_long_rounded, color: textColor, size: 20),
-              tooltip: 'Transactions',
-              onPressed: () => Navigator.pushNamed(context, '/'),
-            ),
-          ),
-          Container(
-            margin: const EdgeInsets.only(right: 8),
-            decoration: BoxDecoration(
-              color: cardColor,
-              shape: BoxShape.circle,
-            ),
-            child: IconButton(
-              icon: Icon(Icons.credit_card_rounded, color: textColor, size: 20),
-              tooltip: 'Credit Status',
-              onPressed: () => Navigator.pushNamed(context, '/credit'),
-            ),
-          ),
-          Container(
-            margin: const EdgeInsets.only(right: 8),
-            decoration: BoxDecoration(
-              color: cardColor,
-              shape: BoxShape.circle,
-            ),
-            child: IconButton(
-              icon: Icon(Icons.person_outline_rounded, color: textColor, size: 20),
-              tooltip: 'Profile / Register',
-              onPressed: () => Navigator.pushNamed(context, '/register'),
-            ),
-          ),
-          Container(
-            margin: const EdgeInsets.only(right: 16),
-            decoration: BoxDecoration(
-              color: cardColor,
-              shape: BoxShape.circle,
-            ),
-            child: IconButton(
-              icon: Icon(isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded, color: textColor, size: 20),
-              onPressed: () {
-                 themeNotifier.value = isDark ? ThemeMode.light : ThemeMode.dark;
-              },
-            ),
-          ),
-        ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
