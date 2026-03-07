@@ -4,6 +4,7 @@ import 'package:dashboard/storefront/application/interfaces/product_item_reposit
 import 'package:dashboard/storefront/entities/product_item.dart';
 import 'package:dashboard/notifications/notification_service.dart';
 import '../widgets/top_notification.dart';
+import '../services/credit_service.dart';
 import '../theme_provider.dart';
 
 /// Categorized Product List Screen with navigation and BNPL checkout
@@ -81,11 +82,24 @@ class _ProductListScreenState extends State<ProductListScreen> {
         _cartQuantities[product.id] = 1;
       }
     });
-    TopNotification.show(
-      context,
-      '${product.name} added to cart',
-      type: TopNotificationType.success,
-    );
+
+    final total = _cartTotal;
+    final limit = CreditService().getMaxLimit();
+    final tier = CreditService().getTier();
+
+    if (total > limit) {
+      TopNotification.show(
+        context, 
+        'Caution: Cart total (৳$total) exceeds your $tier limit (৳$limit).',
+        type: TopNotificationType.warning,
+      );
+    } else {
+      TopNotification.show(
+        context,
+        '${product.name} added to cart',
+        type: TopNotificationType.success,
+      );
+    }
   }
 
   void _openCart() {
@@ -212,19 +226,26 @@ class _ProductListScreenState extends State<ProductListScreen> {
                     height: 50,
                     child: FilledButton(
                       onPressed: () {
+                        // Capture data before clearing
+                        final total = _cartTotal;
+                        final items = Map<int, int>.from(_cartQuantities);
+                        final names = _cartProducts.values.map((p) => p.name).toList();
+
+                        // Clear cart immediately
+                        setState(() {
+                          _cartProducts.clear();
+                          _cartQuantities.clear();
+                        });
+
                         Navigator.pop(context); // close sheet
                         Navigator.push(
                           context,
                           MaterialPageRoute(
                             builder: (context) => BnplPlansScreen(
-                              cartTotal: _cartTotal,
-                              cartItems: Map.from(_cartQuantities),
-                              productNames: _cartProducts.values.map((p) => p.name).toList(),
+                              cartTotal: total,
+                              cartItems: items,
+                              productNames: names,
                               onPlanSelected: () {
-                                setState(() {
-                                  _cartProducts.clear();
-                                  _cartQuantities.clear();
-                                });
                                 TopNotification.show(context, 'Order placed successfully!', type: TopNotificationType.success);
                               },
                             ),

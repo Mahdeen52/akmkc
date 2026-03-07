@@ -1,5 +1,6 @@
 import React from 'react';
 import './Dashboard.css';
+import CreditStatus from './CreditStatus';
 
 const DashboardHome = () => {
 
@@ -41,23 +42,30 @@ const DashboardHome = () => {
                 </div>
             </div>
 
-            <div className="chart">
-                <h4>Monthly Transaction Trend</h4>
-                <div className="chart-container">
-                    <div className="y-axis">
-                        <span>1500</span>
-                        <span>1200</span>
-                        <span>900</span>
-                        <span>600</span>
-                        <span>300</span>
-                        <span>0</span>
-                    </div>
-                    <div className="bars">
-                        <div className="bar" style={{ height: '60%' }}><span>Jan</span></div>
-                        <div className="bar" style={{ height: '45%' }}><span>Feb</span></div>
-                        <div className="bar" style={{ height: '70%' }}><span>Mar</span></div>
-                        <div className="bar" style={{ height: '80%' }}><span>Apr</span></div>
-                        <div className="bar" style={{ height: '95%' }}><span>May</span></div>
+            <div className="sections" style={{ marginTop: '30px' }}>
+                <div className="section">
+                    <h4>Overall Credit Health (Sample User)</h4>
+                    <CreditStatus score={745} activeLoans={1} />
+                </div>
+
+                <div className="chart">
+                    <h4>Monthly Transaction Trend</h4>
+                    <div className="chart-container">
+                        <div className="y-axis">
+                            <span>1500</span>
+                            <span>1200</span>
+                            <span>900</span>
+                            <span>600</span>
+                            <span>300</span>
+                            <span>0</span>
+                        </div>
+                        <div className="bars">
+                            <div className="bar" style={{ height: '60%' }}><span>Jan</span></div>
+                            <div className="bar" style={{ height: '45%' }}><span>Feb</span></div>
+                            <div className="bar" style={{ height: '70%' }}><span>Mar</span></div>
+                            <div className="bar" style={{ height: '80%' }}><span>Apr</span></div>
+                            <div className="bar" style={{ height: '95%' }}><span>May</span></div>
+                        </div>
                     </div>
                 </div>
             </div>

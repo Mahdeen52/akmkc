@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import '../models/payment.dart';
+import 'credit_service.dart';
 
 /// Singleton service that stores placed orders as Payment objects.
 /// Shared between BNPL confirmation and Due Payment Dashboard.
@@ -20,6 +21,10 @@ class OrderService {
   void addOrder(Payment payment) {
     _orders.add(payment);
     orderCountNotifier.value = _orders.length;
+    
+    // Update active loan count in CreditService
+    final activeCount = _orders.where((o) => o.status == 'due').length;
+    CreditService().updateActiveLoans(activeCount);
   }
 
   /// Mark an order as paid.
@@ -36,6 +41,14 @@ class OrderService {
         status: 'paid',
         productNames: old.productNames,
       );
+      
+      // Increment credit score
+      CreditService().incrementScore(25);
+      
+      // Update active loan count
+      final activeCount = _orders.where((o) => o.status == 'due').length;
+      CreditService().updateActiveLoans(activeCount);
+      
       orderCountNotifier.value = _orders.length;
     }
   }
