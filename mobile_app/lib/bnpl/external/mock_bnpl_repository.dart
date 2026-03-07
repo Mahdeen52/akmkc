@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../application/interfaces/bnpl_repository.dart';
 import '../entities/bnpl_plan.dart';
+import '../../services/order_service.dart';
 
 /// Mock implementation of IBnplRepository
 /// Replace with API implementation when backend is ready
@@ -97,7 +98,6 @@ class MockBnplRepository implements IBnplRepository {
 
   /// Mock user data - in production, this would come from user service/API
   static const int _mockUserPoints = 85; // Silver tier (30-99 points)
-  static const int _mockActiveLoans = 1;
 
   @override
   Future<List<BnplPlan>> getPlans() async {
@@ -108,9 +108,13 @@ class MockBnplRepository implements IBnplRepository {
   @override
   Future<UserBnplInfo> getUserInfo() async {
     await Future.delayed(const Duration(milliseconds: 150));
+    
+    // Dynamically calculate active loans from OrderService
+    final activeLoans = OrderService().orders.where((o) => o.status == 'due').length;
+    
     return UserBnplInfo(
       userPoints: _mockUserPoints,
-      activeLoans: _mockActiveLoans,
+      activeLoans: activeLoans,
       tier: _getTierFromPoints(_mockUserPoints),
       maxExposure: _getMaxExposure(_mockUserPoints),
     );

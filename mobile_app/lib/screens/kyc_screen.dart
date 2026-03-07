@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../services/kyc_service.dart';
 import '../theme_provider.dart';
+import '../widgets/top_notification.dart';
 
 class KycScreen extends StatefulWidget {
   const KycScreen({super.key});
@@ -71,12 +72,7 @@ class _KycScreenState extends State<KycScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to pick image: ${e.toString()}'),
-            backgroundColor: Colors.redAccent,
-          ),
-        );
+        TopNotification.show(context, 'Failed to pick image: ${e.toString()}', type: TopNotificationType.error);
       }
     }
   }
@@ -127,12 +123,7 @@ class _KycScreenState extends State<KycScreen> {
       setState(() => _isSubmitting = false);
 
       if (result['success'] == true) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(result['message'] ?? 'KYC submitted successfully'),
-            backgroundColor: Colors.green,
-          ),
-        );
+        TopNotification.show(context, result['message'] ?? 'KYC submitted successfully', type: TopNotificationType.success);
         _loadKYCStatus();
         _clearForm();
       } else {
@@ -142,12 +133,7 @@ class _KycScreenState extends State<KycScreen> {
   }
 
   void _showError(String message) {
-     ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: Colors.redAccent,
-        ),
-      );
+     TopNotification.show(context, message, type: TopNotificationType.error);
   }
 
   void _clearForm() {

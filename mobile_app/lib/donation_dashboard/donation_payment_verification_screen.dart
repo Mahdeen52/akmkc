@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/otp_service.dart';
+import '../widgets/top_notification.dart';
 
 class DonationPaymentVerificationScreen extends StatefulWidget {
   final double amount;
@@ -55,12 +56,7 @@ class _DonationPaymentVerificationScreenState extends State<DonationPaymentVerif
         _currentStep = 1;
         _errorMessage = null;
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(result['message'] ?? 'OTP sent!'),
-          backgroundColor: Colors.green,
-        ),
-      );
+      TopNotification.show(context, result['message'] ?? 'OTP sent!', type: TopNotificationType.success);
     } else {
       setState(() {
         _isLoading = false;

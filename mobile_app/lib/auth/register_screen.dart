@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../services/auth_service.dart';
+import '../widgets/top_notification.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -124,9 +125,7 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
         setState(() => _isLoading = false);
         
         if (result['success'] == true) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Registration Successful!'), backgroundColor: Colors.green),
-          );
+          TopNotification.show(context, 'Registration Successful!', type: TopNotificationType.success);
           Navigator.pushReplacementNamed(context, '/products');
         } else {
           _showError(result['message'] ?? 'Registration failed');
@@ -136,14 +135,7 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
   }
 
   void _showError(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: Colors.redAccent,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
-    );
+    TopNotification.show(context, message, type: TopNotificationType.error);
   }
 
   @override

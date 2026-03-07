@@ -7,25 +7,7 @@ final List<Transaction> mockTransactions = _generateTransactions();
 List<Transaction> _generateTransactions() {
   double currentDue = 0.0; // Start with 0 debt
 
-  final rawData = [
-    // 1. Medicines (450)
-    _TxnData('TXN-001', 'Medicines', '2 boxes', 450.0, const Duration(days: 5), TransactionType.debit, 'Lazz Pharma', 'Kalabagan, Dhaka'),
-    
-    // 2. Meat (800)
-    _TxnData('TXN-002', 'Meat (Beef)', '1 kg', 800.0, const Duration(days: 4), TransactionType.debit, 'Bhai Bhai Goshto Bitan', 'Karwan Bazar, Dhaka'),
-    
-    // 3. Payment (500)
-    _TxnData('TXN-PAY-003', 'Payment to Shop', '-', 500.0, const Duration(days: 3), TransactionType.credit, 'N/A', 'N/A', method: 'bKash', mId: 'M-29384', oId: '01711123456', ref: 'Due Clear'),
-    
-    // 4. Fish (1200)
-    _TxnData('TXN-004', 'Fish (Hilsha)', '1.5 kg', 1200.0, const Duration(days: 2), TransactionType.debit, 'Mayer Doa Fish', 'Jatrabari, Dhaka'),
-    
-    // 5. Payment (1000)
-    _TxnData('TXN-PAY-005', 'Partial Payment', '-', 1000.0, const Duration(days: 1), TransactionType.credit, 'N/A', 'N/A', method: 'PayPal', mId: 'PAY-8822', ref: 'Monthly Installment'),
-    
-    // 6. Rice (750)
-    _TxnData('TXN-006', 'Rice (Miniket)', '10 kg', 750.0, const Duration(hours: 5), TransactionType.debit, 'Mayer Doa Rice Agency', 'Badamtoli, Dhaka'),
-  ];
+  final rawData = [];
 
   List<Transaction> list = [];
   for (var data in rawData) {

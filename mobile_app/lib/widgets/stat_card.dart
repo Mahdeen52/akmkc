@@ -5,6 +5,7 @@ class StatCard extends StatelessWidget {
   final String value;
   final Color color;
   final IconData? icon;
+  final VoidCallback? onTap;
 
   const StatCard({
     super.key,
@@ -12,78 +13,68 @@ class StatCard extends StatelessWidget {
     required this.value,
     required this.color,
     this.icon,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    
+    const gold = Color(0xFFD4AF37);
+
     return Container(
-      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            isDark ? color.withOpacity(0.15) : color.withOpacity(0.05),
-            isDark ? color.withOpacity(0.3) : color.withOpacity(0.2),
-          ],
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: gold.withOpacity(0.3),
+          width: 0.8,
         ),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: color.withOpacity(isDark ? 0.3 : 0.1)),
         boxShadow: [
           BoxShadow(
-            color: color.withOpacity(isDark ? 0.05 : 0.1),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-            spreadRadius: -5,
+            color: Colors.black.withOpacity(0.02),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          if (icon != null)
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: color.withOpacity(0.2),
-                    blurRadius: 8,
-                    offset: const Offset(0, 4),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  title.toUpperCase(),
+                  style: TextStyle(
+                    fontSize: 9,
+                    fontWeight: FontWeight.w800,
+                    color: gold.withOpacity(0.8),
+                    letterSpacing: 1.5,
                   ),
-                ],
-              ),
-              child: Icon(icon, color: color, size: 24),
+                ),
+                const SizedBox(height: 12),
+                FittedBox(
+                  alignment: Alignment.centerLeft,
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    value,
+                    style: TextStyle(
+                      fontSize: 32,
+                      fontWeight: FontWeight.w900,
+                      color: color, // Use the passed color (Red/Green)
+                      letterSpacing: -1.0,
+                      fontFamily: 'serif',
+                    ),
+                  ),
+                ),
+              ],
             ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                value,
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w800,
-                  color: isDark ? Colors.white : Colors.black87,
-                  letterSpacing: -0.5,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w500,
-                  color: isDark ? Colors.white70 : Colors.grey[600],
-                ),
-              ),
-            ],
           ),
-        ],
+        ),
       ),
     );
   }

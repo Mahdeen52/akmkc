@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
+import '../widgets/top_notification.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -64,26 +65,12 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
         
         if (result['success'] == true) {
           // Show success
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(result['message'] ?? 'Login Successful!'),
-              backgroundColor: Colors.green,
-              behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-            ),
-          );
+          TopNotification.show(context, result['message'] ?? 'Login Successful!', type: TopNotificationType.success);
           // Navigate to products after login
           Navigator.pushReplacementNamed(context, '/products');
         } else {
           // Show error
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(result['message'] ?? 'Login failed'),
-              backgroundColor: Colors.redAccent,
-              behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-            ),
-          );
+          TopNotification.show(context, result['message'] ?? 'Login failed', type: TopNotificationType.error);
         }
       }
     }

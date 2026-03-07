@@ -8,6 +8,8 @@ import 'package:dashboard/storefront/entities/user_context.dart';
 import 'package:dashboard/bnpl/bnpl_plans_screen.dart';
 import 'package:dashboard/notifications/notification_service.dart';
 import 'package:dashboard/notifications/notification_model.dart';
+import 'package:dashboard/services/cart_service.dart';
+import 'package:dashboard/widgets/top_notification.dart';
 import 'package:flutter/material.dart';
 import '../features/qr_payment/presentation/pages/qr_scanner_page.dart';
 
@@ -27,7 +29,6 @@ class ShopMainPage extends StatefulWidget {
 
 class _ShopMainPageState extends State<ShopMainPage> {
   List<Product> _products = [];
-  Map<int, int> _cartItems = {}; // Product ID -> Quantity
   bool _isLoading = true;
   bool _isOrdering = false;
 
@@ -53,35 +54,21 @@ class _ShopMainPageState extends State<ShopMainPage> {
   }
 
   void _addToCart(int productId) {
-    setState(() {
-      _cartItems[productId] = (_cartItems[productId] ?? 0) + 1;
-    });
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Added to cart'),
-        duration: Duration(milliseconds: 600),
-      ),
-    );
+    CartService().addToCart(productId);
+    TopNotification.show(context, 'Added to cart', type: TopNotificationType.success);
   }
 
   void _removeFromCart(int productId) {
-    setState(() {
-      if ((_cartItems[productId] ?? 0) > 1) {
-        _cartItems[productId] = _cartItems[productId]! - 1;
-      } else {
-        _cartItems.remove(productId);
-      }
-    });
+    CartService().removeFromCart(productId);
   }
 
   int get _cartItemCount {
-    return _cartItems.values.fold(0, (sum, qty) => sum + qty);
+    return CartService().itemCount;
   }
 
   int get _cartTotalPrice {
     int total = 0;
-    _cartItems.forEach((pid, qty) {
+    CartService().items.forEach((pid, qty) {
       final product = _products.firstWhere(
         (p) => p.id == pid,
         orElse: () => Product("", "", 0, 0, ""),
@@ -113,13 +100,13 @@ class _ShopMainPageState extends State<ShopMainPage> {
                   ),
                   const SizedBox(height: 16),
                   Expanded(
-                    child: _cartItems.isEmpty
+                    child: CartService().items.isEmpty
                         ? const Center(child: Text("Cart is empty"))
                         : ListView.builder(
-                            itemCount: _cartItems.length,
+                            itemCount: CartService().items.length,
                             itemBuilder: (context, index) {
-                              final pid = _cartItems.keys.elementAt(index);
-                              final qty = _cartItems[pid]!;
+                              final pid = CartService().items.keys.elementAt(index);
+                              final qty = CartService().items[pid]!;
                               final product = _products.firstWhere(
                                 (p) => p.id == pid,
                               );
@@ -145,7 +132,7 @@ class _ShopMainPageState extends State<ShopMainPage> {
                                           Icons.remove_circle_outline,
                                         ),
                                         onPressed: () {
-                                          setState(() => _removeFromCart(pid));
+                                          _removeFromCart(pid);
                                           setSheetState(() {}); // Update sheet
                                         },
                                       ),
@@ -160,7 +147,7 @@ class _ShopMainPageState extends State<ShopMainPage> {
                                           Icons.add_circle_outline,
                                         ),
                                         onPressed: () {
-                                          setState(() => _addToCart(pid));
+                                          _addToCart(pid);
                                           setSheetState(() {}); // Update sheet
                                         },
                                       ),
@@ -196,7 +183,7 @@ class _ShopMainPageState extends State<ShopMainPage> {
                         child: SizedBox(
                           height: 50,
                           child: ElevatedButton(
-                            onPressed: _cartItems.isEmpty || _isOrdering
+                            onPressed: CartService().items.isEmpty || _isOrdering
                                 ? null
                                 : () {
                                     Navigator.pop(context); // Close cart
@@ -216,7 +203,7 @@ class _ShopMainPageState extends State<ShopMainPage> {
                               backgroundColor: Colors.deepPurple,
                               foregroundColor: Colors.white,
                             ),
-                            onPressed: _cartItems.isEmpty || _isOrdering
+                            onPressed: CartService().items.isEmpty || _isOrdering
                                 ? null
                                 : () {
                                     Navigator.pop(context); // Close cart
@@ -243,12 +230,10 @@ class _ShopMainPageState extends State<ShopMainPage> {
       MaterialPageRoute(
         builder: (context) => BnplPlansScreen(
           cartTotal: _cartTotalPrice,
-          cartItems: Map.from(_cartItems),
+          cartItems: Map.from(CartService().items),
           onPlanSelected: () {
             // Clear cart after BNPL plan is selected
-            setState(() {
-              _cartItems.clear();
-            });
+            CartService().clearCart();
           },
         ),
       ),
@@ -261,7 +246,7 @@ class _ShopMainPageState extends State<ShopMainPage> {
     });
 
     final orderDto = OrderDTO();
-    orderDto.quantities = _cartItems;
+    orderDto.quantities = Map.from(CartService().items);
     orderDto.userContext = UserContext(); // Dummy user context
 
     try {
@@ -275,9 +260,7 @@ class _ShopMainPageState extends State<ShopMainPage> {
         if (response.successful == true) {
           // Capture total before clearing cart
           final orderTotal = _cartTotalPrice;
-          setState(() {
-            _cartItems.clear();
-          });
+          CartService().clearCart();
           // Dynamic order data
           final deliveryDays = 3 + Random().nextInt(5);
           final paymentDeadline = DateTime.now().add(Duration(days: deliveryDays));
@@ -342,12 +325,44 @@ class _ShopMainPageState extends State<ShopMainPage> {
 
   @override
   Widget build(BuildContext context) {
+    const gold = Color(0xFFD4AF37);
+    const obsidian = Color(0xFF0A0A0A);
+
     return Scaffold(
+      backgroundColor: obsidian,
       appBar: AppBar(
-        title: const Text("Shop"),
+        toolbarHeight: 100,
+        backgroundColor: obsidian,
+        elevation: 0,
+        centerTitle: true,
+        title: Column(
+          children: [
+            const Text(
+              'VAULT',
+              style: TextStyle(
+                fontFamily: 'serif',
+                fontSize: 12,
+                fontWeight: FontWeight.w900,
+                color: gold,
+                letterSpacing: 8.0,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'ELITE SHOP',
+              style: TextStyle(
+                fontFamily: 'serif',
+                fontSize: 24,
+                fontWeight: FontWeight.w800,
+                color: Colors.white.withOpacity(0.9),
+                letterSpacing: -0.5,
+              ),
+            ),
+          ],
+        ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.qr_code_scanner),
+            icon: const Icon(Icons.qr_code_scanner, color: gold),
             tooltip: 'Pay via QR',
             onPressed: () {
               Navigator.push(
@@ -356,152 +371,204 @@ class _ShopMainPageState extends State<ShopMainPage> {
               );
             },
           ),
-          // Notification bell icon with badge
           ValueListenableBuilder<int>(
             valueListenable: NotificationService().unreadCountNotifier,
             builder: (context, unreadCount, _) {
-              return Stack(
-                alignment: Alignment.center,
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.notifications_outlined, color: Colors.amber),
-                    tooltip: 'Notifications',
+              return ValueListenableBuilder<int>(
+                valueListenable: CartService().itemCountNotifier,
+                builder: (context, cartCount, _) {
+                  final totalDisplayCount = unreadCount + cartCount;
+                  return IconButton(
                     onPressed: () => Navigator.pushNamed(context, '/notifications'),
-                  ),
-                  if (unreadCount > 0)
-                    Positioned(
-                      right: 8,
-                      top: 8,
-                      child: Container(
-                        padding: const EdgeInsets.all(2),
-                        decoration: BoxDecoration(
-                          color: Colors.red,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        constraints: const BoxConstraints(
-                          minWidth: 16,
-                          minHeight: 16,
-                        ),
-                        child: Text(
-                          '$unreadCount',
-                          style: const TextStyle(color: Colors.white, fontSize: 10),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
+                    tooltip: 'Notifications',
+                    icon: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        const Icon(Icons.notifications_outlined, color: Colors.amber),
+                        if (totalDisplayCount > 0)
+                          Positioned(
+                            right: -4,
+                            top: -4,
+                            child: Container(
+                              padding: const EdgeInsets.all(2),
+                              decoration: BoxDecoration(
+                                color: Colors.red,
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(color: obsidian, width: 1.5),
+                              ),
+                              constraints: const BoxConstraints(
+                                minWidth: 16,
+                                minHeight: 16,
+                              ),
+                              child: Text(
+                                '$totalDisplayCount',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
-                ],
+                  );
+                },
               );
             },
           ),
-          Stack(
-            alignment: Alignment.center,
-            children: [
-              IconButton(
-                icon: const Icon(Icons.shopping_cart),
+          ValueListenableBuilder<int>(
+            valueListenable: CartService().itemCountNotifier,
+            builder: (context, cartCount, _) {
+              return IconButton(
                 onPressed: _showCart,
-              ),
-              if (_cartItemCount > 0)
-                Positioned(
-                  right: 8,
-                  top: 8,
-                  child: Container(
-                    padding: const EdgeInsets.all(2),
-                    decoration: BoxDecoration(
-                      color: Colors.red,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    constraints: const BoxConstraints(
-                      minWidth: 16,
-                      minHeight: 16,
-                    ),
-                    child: Text(
-                      '$_cartItemCount',
-                      style: const TextStyle(color: Colors.white, fontSize: 10),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
+                icon: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    const Icon(Icons.shopping_cart),
+                    if (cartCount > 0)
+                      Positioned(
+                        right: -4,
+                        top: -4,
+                        child: Container(
+                          padding: const EdgeInsets.all(2),
+                          decoration: BoxDecoration(
+                            color: Colors.red,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: obsidian, width: 1.5),
+                          ),
+                          constraints: const BoxConstraints(
+                            minWidth: 16,
+                            minHeight: 16,
+                          ),
+                          child: Text(
+                            '$cartCount',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 9,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
-            ],
+              );
+            },
           ),
           const SizedBox(width: 16),
         ],
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: CircularProgressIndicator(color: gold))
           : Stack(
               children: [
                 GridView.builder(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(20),
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    childAspectRatio: 0.75,
+                    crossAxisCount: 3,
+                    childAspectRatio: 0.65,
                     crossAxisSpacing: 16,
                     mainAxisSpacing: 16,
                   ),
                   itemCount: _products.length,
                   itemBuilder: (context, index) {
                     final product = _products[index];
-                    return Card(
-                      elevation: 4,
-                      shape: RoundedRectangleBorder(
+                    return Container(
+                      decoration: BoxDecoration(
+                        color: obsidian,
                         borderRadius: BorderRadius.circular(12),
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Expanded(
-                            child: product.image != null
-                                ? Image.memory(
-                                    base64Decode(product.image!),
-                                    fit: BoxFit.cover,
-                                  )
-                                : Container(
-                                    color: Colors.grey[200],
-                                    child: const Icon(
-                                      Icons.image,
-                                      size: 50,
-                                      color: Colors.grey,
-                                    ),
-                                  ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  product.title ?? "No Title",
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  "\$${product.price}",
-                                  style: TextStyle(
-                                    color: Theme.of(context).primaryColor,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                SizedBox(
-                                  width: double.infinity,
-                                  child: ElevatedButton(
-                                    style: ElevatedButton.styleFrom(
-                                      padding: EdgeInsets.zero,
-                                      visualDensity: VisualDensity.compact,
-                                    ),
-                                    onPressed: () => _addToCart(product.id!),
-                                    child: const Text("Add"),
-                                  ),
-                                ),
-                              ],
-                            ),
+                        border: Border.all(
+                          color: gold.withOpacity(0.15),
+                          width: 0.8,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: gold.withOpacity(0.03),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
                           ),
                         ],
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(
+                              flex: 3,
+                              child: product.image != null
+                                  ? Image.memory(
+                                      base64Decode(product.image!),
+                                      fit: BoxFit.cover,
+                                    )
+                                  : Container(
+                                      color: gold.withOpacity(0.05),
+                                      child: Icon(
+                                        Icons.image_outlined,
+                                        size: 30,
+                                        color: gold.withOpacity(0.3),
+                                      ),
+                                    ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.all(10),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    product.title?.toUpperCase() ?? "CURATED ITEM",
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontFamily: 'serif',
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.white,
+                                      letterSpacing: 0.5,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    "৳${product.price}",
+                                    style: const TextStyle(
+                                      fontFamily: 'serif',
+                                      color: gold,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  SizedBox(
+                                    width: double.infinity,
+                                    height: 26,
+                                    child: OutlinedButton(
+                                      style: OutlinedButton.styleFrom(
+                                        side: const BorderSide(color: gold, width: 0.5),
+                                        padding: EdgeInsets.zero,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(4),
+                                        ),
+                                      ),
+                                      onPressed: () => _addToCart(product.id!),
+                                      child: const Text(
+                                        "ADD",
+                                        style: TextStyle(
+                                          color: gold,
+                                          fontSize: 8,
+                                          fontWeight: FontWeight.w900,
+                                          letterSpacing: 1.5,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     );
                   },

@@ -9,6 +9,7 @@ import 'application/interfaces/bnpl_repository.dart';
 import 'entities/bnpl_plan.dart';
 import 'external/mock_bnpl_repository.dart';
 import '../features/qr_payment/presentation/pages/qr_scanner_page.dart';
+import '../widgets/top_notification.dart';
 
 /// BNPL (Buy Now Pay Later) Plans Selection Screen
 /// Uses dependency injection for BNPL repository - follows clean architecture
@@ -742,12 +743,10 @@ class _BnplPlansScreenState extends State<BnplPlansScreen>
 
                 Navigator.pop(context); // Close dialog
                 Navigator.pop(context, plan); // Return to cart with selected plan
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                        '${plan.name} selected! Pay Tk$totalPayable in ${plan.duration} days.'),
-                    backgroundColor: plan.color,
-                  ),
+                TopNotification.show(
+                  context,
+                  '${plan.name} selected! Pay Tk$totalPayable in ${plan.duration} days.',
+                  type: TopNotificationType.success,
                 );
                 widget.onPlanSelected?.call();
               }

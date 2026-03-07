@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'donation_model.dart';
 import 'donation_payment_verification_screen.dart';
 import '../donation_credit/pages/donation_credit_page.dart';
+import '../widgets/top_notification.dart';
 
 class DonationPaymentScreen extends StatefulWidget {
   final DonationCase donationCase;
@@ -28,9 +29,7 @@ class _DonationPaymentScreenState extends State<DonationPaymentScreen> {
     final amount = double.tryParse(amountText);
 
     if (amount == null || amount <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter a valid amount')),
-      );
+      TopNotification.show(context, 'Please enter a valid amount', type: TopNotificationType.error);
       return;
     }
 

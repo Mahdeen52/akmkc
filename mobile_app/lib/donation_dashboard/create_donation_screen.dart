@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'donation_model.dart';
+import '../widgets/top_notification.dart';
 
 class CreateDonationScreen extends StatefulWidget {
   const CreateDonationScreen({Key? key}) : super(key: key);
@@ -34,9 +35,7 @@ class _CreateDonationScreenState extends State<CreateDonationScreen> {
         _personControllers.add(TextEditingController());
       });
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('You can request from up to 3 people only.')),
-      );
+      TopNotification.show(context, 'You can request from up to 3 people only.', type: TopNotificationType.info);
     }
   }
 
@@ -84,9 +83,7 @@ class _CreateDonationScreenState extends State<CreateDonationScreen> {
       });
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Donation request submitted successfully!')),
-        );
+        TopNotification.show(context, 'Donation request submitted successfully!', type: TopNotificationType.success);
         Navigator.pop(context); // Go back to dashboard
       }
     }

@@ -5,6 +5,7 @@ import 'donation_card.dart';
 import 'donation_payment_screen.dart';
 import 'create_donation_screen.dart';
 import '../features/qr_payment/presentation/pages/qr_scanner_page.dart';
+import '../widgets/top_notification.dart';
 
 class DonationDashboardScreen extends StatefulWidget {
   const DonationDashboardScreen({Key? key}) : super(key: key);
@@ -49,11 +50,10 @@ class _DonationDashboardScreenState extends State<DonationDashboardScreen> {
     
     _donationService.updateCase(updatedCase);
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Thank you! You donated ৳${amount.toStringAsFixed(0)} to ${item.name}'),
-        backgroundColor: Colors.green,
-      ),
+    TopNotification.show(
+      context,
+      'Thank you! You donated ৳${amount.toStringAsFixed(0)} to ${item.name}',
+      type: TopNotificationType.success,
     );
   }
 

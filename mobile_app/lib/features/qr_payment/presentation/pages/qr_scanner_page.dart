@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:provider/provider.dart';
 import '../notifier/qr_payment_notifier.dart';
 import '../../domain/entities/payment_entity.dart';
+import '../../../../widgets/top_notification.dart';
 
 class QRScannerPage extends StatefulWidget {
   const QRScannerPage({super.key});
@@ -187,12 +188,7 @@ class _QRScannerPageState extends State<QRScannerPage> {
               onPressed: () async {
                 final success = await notifier.confirmPayment();
                 if (success && mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Payment Successful!'),
-                      backgroundColor: Colors.green,
-                    ),
-                  );
+                  TopNotification.show(context, 'Payment Successful!', type: TopNotificationType.success);
                   Navigator.pop(context);
                 }
               },

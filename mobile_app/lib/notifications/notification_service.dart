@@ -7,13 +7,36 @@ class NotificationService {
   // Singleton instance
   static final NotificationService _instance = NotificationService._internal();
   factory NotificationService() => _instance;
-  NotificationService._internal();
 
   final List<NotificationModel> _notifications = [];
 
   /// A ValueNotifier that broadcasts the current unread count.
   /// AppBar icons listen to this to show/hide badges without rebuilding.
-  final ValueNotifier<int> unreadCountNotifier = ValueNotifier<int>(0);
+  final ValueNotifier<int> unreadCountNotifier = ValueNotifier<int>(3); // Start with 3 mocked
+
+  NotificationService._internal() {
+    // Add some initial mock notifications for demonstration
+    _notifications.add(NotificationModel(
+      id: 'mock_1',
+      title: 'Welcome to Elite Shop!',
+      message: 'Explore our curated collection of luxury items.',
+      timestamp: DateTime.now().subtract(const Duration(hours: 2)),
+    ));
+    _notifications.add(NotificationModel(
+      id: 'mock_2',
+      title: 'Payment Reminder',
+      message: 'Your installment for "Auro Milk" is due in 3 days.',
+      timestamp: DateTime.now().subtract(const Duration(hours: 5)),
+      type: NotificationType.paymentReminder,
+    ));
+    _notifications.add(NotificationModel(
+      id: 'mock_3',
+      title: 'Order Delivered',
+      message: 'Your order #VN882 has been delivered successfully.',
+      timestamp: DateTime.now().subtract(const Duration(days: 1)),
+      type: NotificationType.orderUpdate,
+    ));
+  }
 
   /// All notifications, newest first.
   List<NotificationModel> get notifications =>
