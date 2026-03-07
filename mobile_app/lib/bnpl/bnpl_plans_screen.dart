@@ -10,6 +10,7 @@ import 'entities/bnpl_plan.dart';
 import 'external/mock_bnpl_repository.dart';
 import '../features/qr_payment/presentation/pages/qr_scanner_page.dart';
 import '../widgets/top_notification.dart';
+import '../services/credit_service.dart';
 
 /// BNPL (Buy Now Pay Later) Plans Selection Screen
 /// Uses dependency injection for BNPL repository - follows clean architecture
@@ -74,18 +75,19 @@ class _BnplPlansScreenState extends State<BnplPlansScreen>
   }
 
   bool _isPlanEligible(BnplPlan plan) {
-    if (_userInfo == null) return false;
+    final activeLoans = CreditService().activeLoanCountNotifier.value;
+    if (activeLoans >= 2) return false;
+    
     return _repository.isPlanEligible(
       plan: plan,
-      userTier: _userInfo!.tier,
+      userTier: CreditService().getTier(),
       cartTotal: widget.cartTotal,
-      activeLoans: _userInfo!.activeLoans,
+      activeLoans: activeLoans,
     );
   }
 
   bool _canAccessPlan(BnplPlan plan) {
-    if (_userInfo == null) return false;
-    return _repository.canAccessPlan(_userInfo!.tier, plan.tier);
+    return _repository.canAccessPlan(CreditService().getTier(), plan.tier);
   }
 
   @override
@@ -139,11 +141,10 @@ class _BnplPlansScreenState extends State<BnplPlansScreen>
             opacity: _fadeAnimation,
             child: Column(
               children: [
-                // User tier & credit info
                 _buildUserInfoCard(isDark),
                 const SizedBox(height: 12),
                 
-                // Cart total
+                // Cart total with discount
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Row(
@@ -157,18 +158,14 @@ class _BnplPlansScreenState extends State<BnplPlansScreen>
                           color: isDark ? Colors.white70 : Colors.black54,
                         ),
                       ),
-                      Text(
-                        'Tk${widget.cartTotal}',
-                        style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          color: isDark ? Colors.white : Colors.black87,
-                        ),
-                      ),
+                      _buildDiscountedPrice(isDark),
                     ],
                   ),
                 ),
                 const SizedBox(height: 16),
+                
+                // Active Loan Warning
+                _buildLoanWarning(isDark),
                 
                 // Plans list
                 Expanded(
@@ -220,87 +217,159 @@ class _BnplPlansScreenState extends State<BnplPlansScreen>
     );
   }
 
-  Widget _buildUserInfoCard(bool isDark) {
-    if (_userInfo == null) return const SizedBox.shrink();
-    
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        gradient: LinearGradient(
-          colors: isDark
-              ? [Colors.deepPurple.shade900, Colors.deepPurple.shade700]
-              : [Colors.deepPurple.shade400, Colors.deepPurple.shade300],
+  Widget _buildDiscountedPrice(bool isDark) {
+    final discount = CreditService().getDiscount();
+    final discountedTotal = widget.cartTotal * (1 - discount);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        if (discount > 0)
+          Text(
+            'Tk${widget.cartTotal}',
+            style: TextStyle(
+              fontSize: 16,
+              color: isDark ? Colors.white38 : Colors.black38,
+              decoration: TextDecoration.lineThrough,
+            ),
+          ),
+        Text(
+          'Tk${discountedTotal.toStringAsFixed(0)}',
+          style: TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
+            color: discount > 0 
+                ? (isDark ? const Color(0xFF38ef7d) : Colors.green[700])
+                : (isDark ? Colors.white : Colors.black87),
+          ),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.deepPurple.withOpacity(0.3),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+      ],
+    );
+  }
+
+  Widget _buildLoanWarning(bool isDark) {
+    return ValueListenableBuilder<int>(
+      valueListenable: CreditService().activeLoanCountNotifier,
+      builder: (context, activeLoans, child) {
+        if (activeLoans < 2) return const SizedBox.shrink();
+
+        return Container(
+          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Colors.red.withOpacity(0.15),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.red.withOpacity(0.3)),
           ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              _getTierIcon(_userInfo!.tier),
-              color: Colors.white,
-              size: 28,
-            ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${_userInfo!.tier} Member',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Credit Points: ${_userInfo!.userPoints}',
-                  style: TextStyle(
-                    color: Colors.white.withOpacity(0.9),
-                    fontSize: 14,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
+          child: Row(
             children: [
-              Text(
-                'Max Limit',
-                style: TextStyle(
-                  color: Colors.white.withOpacity(0.7),
-                  fontSize: 12,
-                ),
-              ),
-              Text(
-                'Tk${_userInfo!.maxExposure}',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
+              const Icon(Icons.warning_amber_rounded, color: Colors.redAccent),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Text(
+                  'Limit reached: You can only have two active loans simultaneously.',
+                  style: TextStyle(color: Colors.redAccent, fontSize: 13, fontWeight: FontWeight.bold),
                 ),
               ),
             ],
           ),
-        ],
-      ),
+        );
+      },
+    );
+  }
+
+  Widget _buildUserInfoCard(bool isDark) {
+    return ValueListenableBuilder<int>(
+      valueListenable: CreditService().creditScoreNotifier,
+      builder: (context, score, child) {
+        final tier = CreditService().getTier();
+        final discount = CreditService().getDiscount();
+
+        return Container(
+          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            gradient: LinearGradient(
+              colors: isDark
+                  ? [Colors.deepPurple.shade900, Colors.deepPurple.shade700]
+                  : [Colors.deepPurple.shade400, Colors.deepPurple.shade300],
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.deepPurple.withOpacity(0.3),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.2),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  _getTierIcon(tier),
+                  color: Colors.white,
+                  size: 28,
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '$tier Member',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Score: $score (${(discount * 100).toStringAsFixed(0)}% Discount)',
+                      style: TextStyle(
+                        color: Colors.white.withOpacity(0.9),
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    'Active Loans',
+                    style: TextStyle(
+                      color: Colors.white.withOpacity(0.7),
+                      fontSize: 12,
+                    ),
+                  ),
+                  ValueListenableBuilder<int>(
+                    valueListenable: CreditService().activeLoanCountNotifier,
+                    builder: (context, count, child) {
+                      return Text(
+                        '$count / 2',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -420,18 +489,7 @@ class _BnplPlansScreenState extends State<BnplPlansScreen>
                             ),
                           )
                         else if (isSelected)
-                          Container(
-                            padding: const EdgeInsets.all(4),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.3),
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(
-                              Icons.check,
-                              color: Colors.white,
-                              size: 20,
-                            ),
-                          ),
+                          const Icon(Icons.check_circle, color: Colors.white, size: 28),
                       ],
                     ),
                     const SizedBox(height: 16),
@@ -455,9 +513,7 @@ class _BnplPlansScreenState extends State<BnplPlansScreen>
                           isDark,
                         ),
                         _buildPlanDetail(
-                          plan.spendingLimitMin != null
-                              ? 'Tk${plan.spendingLimitMin! ~/ 1000}k-${plan.spendingLimit ~/ 1000}k'
-                              : 'Tk${plan.spendingLimit ~/ 1000}k',
+                          'Tk${plan.spendingLimit ~/ 1000}k',
                           'Limit',
                           Icons.account_balance_wallet,
                           isSelected,
@@ -472,111 +528,6 @@ class _BnplPlansScreenState extends State<BnplPlansScreen>
                         ),
                       ],
                     ),
-                    
-                    // Expandable late fee details
-                    Theme(
-                      data: Theme.of(context).copyWith(
-                        dividerColor: Colors.transparent,
-                      ),
-                      child: ExpansionTile(
-                        tilePadding: EdgeInsets.zero,
-                        title: Text(
-                          'Late Fee: Tk${plan.lateFee}',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                            color: isSelected
-                                ? Colors.white
-                                : (isDark ? Colors.white70 : Colors.black54),
-                          ),
-                        ),
-                        trailing: Icon(
-                          Icons.expand_more,
-                          color: isSelected
-                              ? Colors.white70
-                              : (isDark ? Colors.white54 : Colors.black38),
-                        ),
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? Colors.black.withOpacity(0.2)
-                                  : (isDark
-                                      ? Colors.black.withOpacity(0.2)
-                                      : Colors.grey.withOpacity(0.1)),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Column(
-                              children: plan.overdueCharges
-                                  .map((charge) => Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                            vertical: 4),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Text(
-                                              charge.period,
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                color: isSelected
-                                                    ? Colors.white70
-                                                    : (isDark
-                                                        ? Colors.white60
-                                                        : Colors.black54),
-                                              ),
-                                            ),
-                                            Text(
-                                              charge.charge,
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w500,
-                                                color: isSelected
-                                                    ? Colors.white
-                                                    : (isDark
-                                                        ? Colors.white
-                                                        : Colors.black87),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ))
-                                  .toList(),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    
-                    if (plan.singleLoanOnly)
-                      Container(
-                        margin: const EdgeInsets.only(top: 8),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: Colors.orange.withOpacity(0.2),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.info_outline,
-                              size: 14,
-                              color: isSelected ? Colors.white : Colors.orange,
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              'Only 1 active 60-day loan allowed',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: isSelected ? Colors.white : Colors.orange,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
                   ],
                 ),
               ),
@@ -599,9 +550,7 @@ class _BnplPlansScreenState extends State<BnplPlansScreen>
         Icon(
           icon,
           size: 18,
-          color: isSelected
-              ? Colors.white70
-              : (isDark ? Colors.white54 : Colors.black38),
+          color: isSelected ? Colors.white70 : (isDark ? Colors.white54 : Colors.black38),
         ),
         const SizedBox(height: 4),
         Text(
@@ -609,18 +558,14 @@ class _BnplPlansScreenState extends State<BnplPlansScreen>
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.bold,
-            color: isSelected
-                ? Colors.white
-                : (isDark ? Colors.white : Colors.black87),
+            color: isSelected ? Colors.white : (isDark ? Colors.white : Colors.black87),
           ),
         ),
         Text(
           label,
           style: TextStyle(
             fontSize: 10,
-            color: isSelected
-                ? Colors.white70
-                : (isDark ? Colors.white54 : Colors.black45),
+            color: isSelected ? Colors.white70 : (isDark ? Colors.white54 : Colors.black45),
           ),
         ),
       ],
@@ -629,135 +574,59 @@ class _BnplPlansScreenState extends State<BnplPlansScreen>
 
   Widget _buildAntiGamingRules(bool isDark) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isDark
-            ? Colors.red.withOpacity(0.1)
-            : Colors.red.withOpacity(0.05),
+        color: isDark ? Colors.black26 : Colors.white.withOpacity(0.5),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: Colors.red.withOpacity(0.3),
-        ),
+        border: Border.all(color: isDark ? Colors.white12 : Colors.black12),
       ),
-      child: Row(
-        children: [
-          Icon(
-            Icons.security,
-            color: isDark ? Colors.redAccent : Colors.red,
-            size: 20,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              'Cannot switch plans • Max 2 active loans • New loan blocked if overdue',
-              style: TextStyle(
-                fontSize: 11,
-                color: isDark ? Colors.redAccent : Colors.red.shade700,
-              ),
-            ),
-          ),
-        ],
+      child: Text(
+        'Note: You can only have 2 active loans simultaneously. Every paid installment increments your credit score.',
+        style: TextStyle(fontSize: 11, color: isDark ? Colors.white54 : Colors.black54),
+        textAlign: TextAlign.center,
       ),
     );
   }
 
   void _confirmPlan(BnplPlan plan) async {
-    // Calculate interest using repository
-    final payment = _repository.calculatePayment(
-      cartTotal: widget.cartTotal,
-      interestRate: plan.baseInterest,
-    );
-    final interest = payment['interest']!;
-    final totalPayable = payment['totalPayable']!;
+    final discount = CreditService().getDiscount();
+    final discountedPrincipal = widget.cartTotal * (1 - discount);
+    final interest = (discountedPrincipal * plan.baseInterest / 100).round();
+    final totalPayable = discountedPrincipal + interest;
 
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Row(
-          children: [
-            Text(plan.emoji, style: const TextStyle(fontSize: 28)),
-            const SizedBox(width: 12),
-            Text('Confirm ${plan.name}'),
-          ],
-        ),
+        title: Text('Confirm ${plan.name}'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildConfirmRow('Cart Total', 'Tk${widget.cartTotal}'),
-            _buildConfirmRow('Interest (${plan.baseInterest}%)', 'Tk$interest'),
+            _buildDialogRow('Principal', 'Tk${discountedPrincipal.toStringAsFixed(0)}'),
+            _buildDialogRow('Interest (${plan.baseInterest}%)', 'Tk$interest'),
             const Divider(),
-            _buildConfirmRow('Total Payable', 'Tk$totalPayable', bold: true),
-            const SizedBox(height: 8),
-            _buildConfirmRow('Due Date', '${plan.duration} days from today'),
-            _buildConfirmRow('Points Earned', '+${plan.pointsEarned}'),
+            _buildDialogRow('Total Payable', 'Tk${totalPayable.toStringAsFixed(0)}', isBold: true),
           ],
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
           ElevatedButton(
-            onPressed: () async {
-              // Confirm plan via repository
-              final success = await _repository.confirmPlan(
-                plan: plan,
-                cartTotal: widget.cartTotal,
-                cartItems: widget.cartItems,
-              );
-              
-              if (success && mounted) {
-                // Generate dynamic order ID
-                final orderId = 1000 + Random().nextInt(9000);
-                final paymentDeadline = DateTime.now().add(Duration(days: plan.duration));
-                final deadlineStr = '${paymentDeadline.day}/${paymentDeadline.month}/${paymentDeadline.year}';
-
-                // Notification 1: Order placed
-                NotificationService().addNotification(
-                  title: 'Order #$orderId Placed Successfully',
-                  message: 'Your order has been confirmed! Estimated delivery within ${plan.duration} days. Pay ৳$totalPayable by $deadlineStr.',
-                  type: NotificationType.orderPlaced,
-                );
-
-                // Notification 2: Payment deadline reminder (fires after 15s to simulate)
-                NotificationService().scheduleNotification(
-                  title: 'Payment Reminder - Order #$orderId',
-                  message: 'Reminder: ৳$totalPayable is due for Order #$orderId by $deadlineStr. Please complete your payment to avoid cancellation.',
-                  delay: const Duration(seconds: 15),
-                  type: NotificationType.paymentReminder,
-                );
-
-                // Add order to Due Payment Dashboard
-                OrderService().addOrder(Payment(
-                  id: orderId.toString(),
-                  title: 'Order #$orderId',
-                  description: '${plan.name} — Pay ৳$totalPayable by $deadlineStr',
-                  amount: totalPayable.toDouble(),
-                  date: paymentDeadline,
-                  status: 'due',
-                  productNames: widget.productNames,
-                ));
-
-                Navigator.pop(context); // Close dialog
-                Navigator.pop(context, plan); // Return to cart with selected plan
-                TopNotification.show(
-                  context,
-                  '${plan.name} selected! Pay Tk$totalPayable in ${plan.duration} days.',
-                  type: TopNotificationType.success,
-                );
-                widget.onPlanSelected?.call();
-              }
+            onPressed: () {
+              final orderId = 1000 + Random().nextInt(9000);
+              OrderService().addOrder(Payment(
+                id: orderId.toString(),
+                title: 'Order #$orderId',
+                description: '${plan.name} — Pay ৳${totalPayable.toStringAsFixed(0)} in ${plan.duration} days',
+                amount: totalPayable.toDouble(),
+                date: DateTime.now().add(Duration(days: plan.duration)),
+                status: 'due',
+                productNames: widget.productNames,
+              ));
+              Navigator.pop(context); // Close dialog
+              Navigator.pop(context, plan); // Return to cart
+              TopNotification.show(context, 'Plan confirmed successfully!', type: TopNotificationType.success);
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: plan.color,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
             child: const Text('Confirm'),
           ),
         ],
@@ -765,20 +634,14 @@ class _BnplPlansScreenState extends State<BnplPlansScreen>
     );
   }
 
-  Widget _buildConfirmRow(String label, String value, {bool bold = false}) {
+  Widget _buildDialogRow(String label, String value, {bool isBold = false}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label),
-          Text(
-            value,
-            style: TextStyle(
-              fontWeight: bold ? FontWeight.bold : FontWeight.normal,
-              fontSize: bold ? 16 : 14,
-            ),
-          ),
+          Text(label, style: TextStyle(fontWeight: isBold ? FontWeight.bold : FontWeight.normal)),
+          Text(value, style: TextStyle(fontWeight: isBold ? FontWeight.bold : FontWeight.normal)),
         ],
       ),
     );

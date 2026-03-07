@@ -9,6 +9,7 @@ import 'package:dashboard/bnpl/bnpl_plans_screen.dart';
 import 'package:dashboard/notifications/notification_service.dart';
 import 'package:dashboard/notifications/notification_model.dart';
 import 'package:dashboard/services/cart_service.dart';
+import 'package:dashboard/services/credit_service.dart';
 import 'package:dashboard/widgets/top_notification.dart';
 import 'package:flutter/material.dart';
 import '../features/qr_payment/presentation/pages/qr_scanner_page.dart';
@@ -55,7 +56,20 @@ class _ShopMainPageState extends State<ShopMainPage> {
 
   void _addToCart(int productId) {
     CartService().addToCart(productId);
-    TopNotification.show(context, 'Added to cart', type: TopNotificationType.success);
+    
+    final total = _cartTotalPrice;
+    final limit = CreditService().getMaxLimit();
+    final tier = CreditService().getTier();
+
+    if (total > limit) {
+      TopNotification.show(
+        context, 
+        'Caution: Cart total (৳$total) exceeds your $tier limit (৳$limit).',
+        type: TopNotificationType.warning,
+      );
+    } else {
+      TopNotification.show(context, 'Added to cart', type: TopNotificationType.success);
+    }
   }
 
   void _removeFromCart(int productId) {
@@ -225,15 +239,20 @@ class _ShopMainPageState extends State<ShopMainPage> {
   }
 
   void _navigateToBnplPlans() {
+    final total = _cartTotalPrice;
+    final items = Map<int, int>.from(CartService().items);
+    
+    // Clear global cart immediately
+    CartService().clearCart();
+
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => BnplPlansScreen(
-          cartTotal: _cartTotalPrice,
-          cartItems: Map.from(CartService().items),
+          cartTotal: total,
+          cartItems: items,
           onPlanSelected: () {
-            // Clear cart after BNPL plan is selected
-            CartService().clearCart();
+            // Already cleared above
           },
         ),
       ),

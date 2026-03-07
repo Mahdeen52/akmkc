@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-enum TopNotificationType { success, error, info }
+enum TopNotificationType { success, error, info, warning }
 
 class TopNotification extends StatefulWidget {
   final String message;
@@ -94,6 +94,11 @@ class _TopNotificationState extends State<TopNotification> with SingleTickerProv
         bgColor = const Color(0xFF330000);
         icon = Icons.error_outline;
         iconColor = Colors.redAccent;
+        break;
+      case TopNotificationType.warning:
+        bgColor = const Color(0xFF332200); // Dark Amber/Orange
+        icon = Icons.warning_amber_rounded;
+        iconColor = Colors.orangeAccent;
         break;
       case TopNotificationType.info:
       default:

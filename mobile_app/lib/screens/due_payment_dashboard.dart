@@ -20,6 +20,7 @@ class DuePaymentDashboard extends StatefulWidget {
 
 class _DuePaymentDashboardState extends State<DuePaymentDashboard> with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  bool _isLogoHovered = false;
 
   List<Payment> get _allPayments => [...OrderService().orders];
 
@@ -58,20 +59,32 @@ class _DuePaymentDashboardState extends State<DuePaymentDashboard> with SingleTi
       backgroundColor: lightBg,
       appBar: AppBar(
         toolbarHeight: 60,
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xFF1A1A1A), // Charcoal Black
         elevation: 0,
         leadingWidth: 120,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 20),
-          child: Center(
-            child: Text(
-              'YouNeed',
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                fontFamily: 'serif',
-                color: gold,
-                letterSpacing: 0.5,
+        leading: Center(
+          child: MouseRegion(
+            onEnter: (_) => setState(() => _isLogoHovered = true),
+            onExit: (_) => setState(() => _isLogoHovered = false),
+            child: GestureDetector(
+              onTap: () => Navigator.pushNamed(context, '/products'),
+              child: AnimatedScale(
+                scale: _isLogoHovered ? 1.1 : 1.0,
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeOut,
+                child: const Padding(
+                  padding: EdgeInsets.only(left: 20),
+                  child: Text(
+                    'YouNeed',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: 'serif',
+                      color: gold,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
@@ -83,7 +96,7 @@ class _DuePaymentDashboardState extends State<DuePaymentDashboard> with SingleTi
             fontFamily: 'serif',
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: gold,
+            color: Colors.white, // High contrast white
           ),
         ),
         actions: [
@@ -109,7 +122,7 @@ class _DuePaymentDashboardState extends State<DuePaymentDashboard> with SingleTi
                               decoration: BoxDecoration(
                                 color: Colors.red,
                                 borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: Colors.white, width: 1.5),
+                                border: Border.all(color: const Color(0xFF1A1A1A), width: 1.5),
                               ),
                               constraints: const BoxConstraints(
                                 minWidth: 14,
@@ -134,14 +147,14 @@ class _DuePaymentDashboardState extends State<DuePaymentDashboard> with SingleTi
             },
           ),
           IconButton(
-            onPressed: () {},
+            onPressed: () => Navigator.pushNamed(context, '/profile'),
             icon: const Icon(Icons.person_outline, color: gold, size: 20),
           ),
           const SizedBox(width: 10),
         ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
-          child: Container(color: gold.withOpacity(0.1), height: 1),
+          child: Container(color: Colors.black.withOpacity(0.05), height: 1),
         ),
       ),
       body: Column(
