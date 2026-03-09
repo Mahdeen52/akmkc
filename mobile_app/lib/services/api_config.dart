@@ -1,8 +1,8 @@
 class ApiConfig {
   // Base URLs for microservices
-  static const String authBaseUrl = 'http://localhost:8080';
-  static const String kycBaseUrl = 'http://localhost:8081';
-  static const String otpBaseUrl = 'http://localhost:8084';
+  static const String authBaseUrl = 'http://127.0.0.1:8080';
+  static const String kycBaseUrl = 'http://127.0.0.1:8081';
+  static const String otpBaseUrl = 'http://127.0.0.1:8084';
   
   // Auth endpoints
   static const String registerEndpoint = '/auth/register';

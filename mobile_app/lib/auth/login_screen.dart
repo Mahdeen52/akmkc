@@ -2,6 +2,8 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import '../widgets/top_notification.dart';
+import '../notifications/notification_service.dart';
+import '../notifications/notification_model.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -66,6 +68,12 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
         if (result['success'] == true) {
           // Show success
           TopNotification.show(context, result['message'] ?? 'Login Successful!', type: TopNotificationType.success);
+          // Add system notification
+          NotificationService().addNotification(
+            title: 'Logged in Successfully',
+            message: 'You have successfully logged back into your account.',
+            type: NotificationType.general,
+          );
           // Navigate to products after login
           Navigator.pushReplacementNamed(context, '/products');
         } else {

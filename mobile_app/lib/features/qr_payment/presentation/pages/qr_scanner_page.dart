@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../notifier/qr_payment_notifier.dart';
 import '../../domain/entities/payment_entity.dart';
 import '../../../../widgets/top_notification.dart';
+import '../../../../notifications/notification_service.dart';
+import '../../../../notifications/notification_model.dart';
 
 class QRScannerPage extends StatefulWidget {
   const QRScannerPage({super.key});
@@ -189,6 +191,17 @@ class _QRScannerPageState extends State<QRScannerPage> {
                 final success = await notifier.confirmPayment();
                 if (success && mounted) {
                   TopNotification.show(context, 'Payment Successful!', type: TopNotificationType.success);
+                  
+                  // Add persistent notification
+                  NotificationService().addNotification(
+                    title: 'Payment Successful',
+                    message: 'Your payment of ৳${payment.amount.toStringAsFixed(2)} to ${payment.merchant} was successful.',
+                    type: NotificationType.orderUpdate,
+                  );
+                  
+                  // Stop periodic reminders
+                  NotificationService().stopReminders();
+                  
                   Navigator.pop(context);
                 }
               },

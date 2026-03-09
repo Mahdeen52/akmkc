@@ -626,6 +626,19 @@ class _BnplPlansScreenState extends State<BnplPlansScreen>
               Navigator.pop(context); // Close dialog
               Navigator.pop(context, plan); // Return to cart
               TopNotification.show(context, 'Plan confirmed successfully!', type: TopNotificationType.success);
+              
+              // Add persistent notification
+              NotificationService().addNotification(
+                title: '${plan.name} Confirmed',
+                message: 'You have chosen the ${plan.name}. Your total payable is ৳${totalPayable.toStringAsFixed(0)}.',
+                type: NotificationType.orderPlaced,
+              );
+
+              // Start periodic alerts every 15 seconds
+              NotificationService().startPaymentReminders(
+                orderId: orderId.toString(),
+                amount: totalPayable.toStringAsFixed(0),
+              );
             },
             child: const Text('Confirm'),
           ),

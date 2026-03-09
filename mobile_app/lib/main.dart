@@ -18,6 +18,10 @@ import 'screens/profile_screen.dart';
 
 import 'features/qr_payment/presentation/notifier/qr_payment_notifier.dart';
 import 'package:provider/provider.dart';
+import 'notifications/notification_service.dart';
+import 'widgets/top_notification.dart';
+
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 void main() {
   runApp(
@@ -38,7 +42,20 @@ class YouNeedApp extends StatelessWidget {
     return ValueListenableBuilder<ThemeMode>(
       valueListenable: themeNotifier,
       builder: (context, currentMode, _) {
+        // Set up global notification alert listener
+        NotificationService().onAlert = (message) {
+          final navState = navigatorKey.currentState;
+          if (navState != null && navState.overlay != null) {
+            TopNotification.show(
+              navState.overlay!.context, 
+              message, 
+              type: TopNotificationType.warning
+            );
+          }
+        };
+
         return MaterialApp(
+          navigatorKey: navigatorKey,
           title: 'YouNeed Dashboard',
           themeMode: currentMode,
           // Define Light Theme

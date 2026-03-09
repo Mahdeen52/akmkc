@@ -28,13 +28,15 @@ func NewAuthHandler(repo *repository.UserRepository, jwtService *auth.JWTService
 // RegisterRequest represents the registration payload.
 type RegisterRequest struct {
 	Name     string `json:"name" binding:"required"`
-	Email    string `json:"email" binding:"required,email"`
-	Password string `json:"password" binding:"required,min=6"`
+	Email    string `json:"email"`
+	Phone    string `json:"phone" binding:"required"`
+	Password string `json:"password" binding:"required,min=4"`
 }
 
 // LoginRequest represents the login payload.
 type LoginRequest struct {
-	Email    string `json:"email" binding:"required,email"`
+	Email    string `json:"email"`
+	Phone    string `json:"phone"`
 	Password string `json:"password" binding:"required"`
 }
 
@@ -56,9 +58,9 @@ func (h *AuthHandler) Register(c *gin.Context) {
 		return
 	}
 
-	// Check if user already exists
-	if _, err := h.repo.GetUserByEmail(c.Request.Context(), req.Email); err == nil {
-		c.JSON(http.StatusConflict, gin.H{"error": "User with this email already exists"})
+	// Check if user already exists by phone
+	if _, err := h.repo.GetUserByPhone(c.Request.Context(), req.Phone); err == nil {
+		c.JSON(http.StatusConflict, gin.H{"error": "User with this phone number already exists"})
 		return
 	}
 
@@ -72,6 +74,7 @@ func (h *AuthHandler) Register(c *gin.Context) {
 	user := &models.User{
 		Name:         req.Name,
 		Email:        req.Email,
+		Phone:        req.Phone,
 		PasswordHash: string(hashedPassword),
 	}
 
@@ -101,14 +104,25 @@ func (h *AuthHandler) Login(c *gin.Context) {
 		return
 	}
 
-	user, err := h.repo.GetUserByEmail(c.Request.Context(), req.Email)
+	var user *models.User
+	var err error
+
+	if req.Phone != "" {
+		user, err = h.repo.GetUserByPhone(c.Request.Context(), req.Phone)
+	} else if req.Email != "" {
+		user, err = h.repo.GetUserByEmail(c.Request.Context(), req.Email)
+	} else {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Email or phone is required"})
+		return
+	}
+
 	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid email or password"})
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid credentials"})
 		return
 	}
 
 	if err := bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(req.Password)); err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid email or password"})
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid credentials"})
 		return
 	}
 
@@ -118,5 +132,5 @@ func (h *AuthHandler) Login(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"token": token})
+	c.JSON(http.StatusOK, gin.H{"token": token, "user_id": user.ID.Hex()})
 }

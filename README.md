@@ -1,77 +1,65 @@
-<<<<<<< HEAD
-# YouNeed Project
+# YouNeed: Premium BNPL Ecosystem
 
-This repository contains the source code for the YouNeed application, including backend microservices and frontend applications.
+[![GitHub](https://img.shields.io/badge/GitHub-Repository-blue?logo=github)](https://github.com/Mahdeen52/akmk)
 
-## Backend Services
+YouNeed is a sophisticated Buy Now Pay Later (BNPL) platform that empowers users with reputation-based credit access for essential goods. This repository contains the complete ecosystem, including Go microservices and a Flutter mobile application.
 
-The backend consists of four microservices:
-- **Auth Service**: Handles user registration and authentication.
-- **Credit Service**: Manages user credits and balance.
-- **Payment Service**: Processes payments and transactions.
-- **KYC Service**: Handles Know Your Customer verification.
+## 🔗 Project Links
+- **Source Code**: [https://github.com/Mahdeen52/akmk](https://github.com/Mahdeen52/akmk)
+- **Bug Report**: [View Bug Report](docs/bug_report.md)
+- **Product Backlog**: [View Backlog](docs/product_backlog.md)
 
-### Prerequisites
-- [Docker](https://docs.docker.com/get-docker/) installed on your machine.
-- [Docker Compose](https://docs.docker.com/compose/install/) installed.
+---
 
-### How to Run
+## 🚀 Step-by-Step Setup Guide
 
-There are two ways to run the backend services:
+### 1. Prerequisites
+- **Docker & Docker Compose**: For containerized microservices.
+- **Go 1.21+**: For local backend development.
+- **Flutter SDK**: For the mobile application.
+- **MongoDB**: The primary data store.
 
-#### 1. Running with Pre-built Images (Recommended for Quick Start)
-If you just want to run the backend without building the code yourself, use the pre-built images from Docker Hub.
+### 2. Running the Backend (Microservices)
+You can run the backend using our automated script or manually via Docker.
 
-1. Navigate to the `services` directory:
-   ```bash
-   cd services
-   ```
+#### Option A: Automated (Windows/PowerShell)
+```powershell
+./run_services_local.ps1
+```
 
-2. Run the services using the Hub configuration:
-   ```bash
-   docker-compose -f docker-compose.hub.yml up -d
-   ```
+#### Option B: Docker Compose
+```bash
+cd services
+docker-compose up --build -d
+```
 
-This will pull the latest images from `ashraful42/` repository and start all services along with MongoDB.
-
-#### 2. Running Locally (For Development)
-If you want to modify the code or build the images locally:
-
-1. Navigate to the `services` directory:
-   ```bash
-   cd services
-   ```
-
-2. Build and start the services:
-   ```bash
-   docker-compose up --build -d
-   ```
-
-### Verification
-Once the services are running, you can verify they are working by checking the health endpoints:
-
+#### Verification
+Once running, check the health endpoints:
 - **Auth Service**: `http://localhost:8080/health`
 - **Credit Service**: `http://localhost:8081/health`
 - **Payment Service**: `http://localhost:8082/health`
 - **KYC Service**: `http://localhost:8083/health`
 
-### API Documentation
-Each service exposes its own API. Refer to the individual service directories for more details (if available).
-=======
-# flutter_qr_app
+### 3. Running the Frontend (Flutter App)
+1. Navigate to the mobile app directory:
+   ```bash
+   cd mobile_app
+   ```
+2. Fetch dependencies:
+   ```bash
+   flutter pub get
+   ```
+3. Run the application (Chrome or Mobile):
+   ```bash
+   flutter run -d chrome
+   ```
 
-A new Flutter project.
+---
 
-## Getting Started
+## 🏗️ Architecture Overview
+- **Backend**: Go (Gin Gonic) microservices handling Auth, Credit, OTP, and KYC.
+- **Frontend**: Flutter with Provider for state management and ValueNotifier for reactive notifications.
+- **Database**: MongoDB for distributed data storage.
 
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
->>>>>>> 7b78c69 (feat: Add QR code payment Flutter app)
+## 📜 Documentation
+Full project details, including design choices and test cases, are available in the [Project Report](docs/project_report.md).
