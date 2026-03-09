@@ -13,6 +13,8 @@ import 'package:dashboard/services/credit_service.dart';
 import 'package:dashboard/widgets/top_notification.dart';
 import 'package:flutter/material.dart';
 import '../features/qr_payment/presentation/pages/qr_scanner_page.dart';
+import '../services/order_service.dart';
+import '../models/payment.dart';
 
 class ShopMainPage extends StatefulWidget {
   final IProductRepository productRepository;
@@ -69,6 +71,11 @@ class _ShopMainPageState extends State<ShopMainPage> {
       );
     } else {
       TopNotification.show(context, 'Added to cart', type: TopNotificationType.success);
+      NotificationService().addNotification(
+        title: 'Item Added to Cart',
+        message: 'A new item has been added to your vault cart.',
+        type: NotificationType.general,
+      );
     }
   }
 
@@ -292,13 +299,18 @@ class _ShopMainPageState extends State<ShopMainPage> {
             type: NotificationType.orderPlaced,
           );
 
-          // Notification 2: Payment deadline reminder (fires after 15s to simulate)
-          NotificationService().scheduleNotification(
-            title: 'Payment Reminder - Order #${response.orderId}',
-            message: 'Reminder: ৳$orderTotal is due for Order #${response.orderId} by $deadlineStr. Please complete your payment to avoid cancellation.',
-            delay: const Duration(seconds: 15),
-            type: NotificationType.paymentReminder,
-          );
+          // Add to OrderService as 'paid' since this was a "Pay Now" flow
+          OrderService().addOrder(Payment(
+            id: response.orderId.toString(),
+            title: 'Order #${response.orderId}',
+            description: 'Immediate payment of ৳$orderTotal completed.',
+            amount: orderTotal.toDouble(),
+            date: DateTime.now(),
+            status: 'paid',
+            productNames: CartService().items.keys.map((pid) => 
+              _products.firstWhere((p) => p.id == pid).title ?? "Product"
+            ).toList(),
+          ));
 
           _showOrderDialog(
             "Success",

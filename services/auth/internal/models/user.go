@@ -15,7 +15,10 @@ type User struct {
 	Name string `bson:"name" json:"name"`
 
 	// Email is the unique email address of the user.
-	Email string `bson:"email" json:"email"`
+	Email string `bson:"email,omitempty" json:"email,omitempty"`
+
+	// Phone is the unique phone number of the user.
+	Phone string `bson:"phone" json:"phone"`
 
 	// PasswordHash is the hashed password of the user.
 	// It is not returned in JSON responses.

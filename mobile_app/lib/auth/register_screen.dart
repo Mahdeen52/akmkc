@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../services/auth_service.dart';
 import '../widgets/top_notification.dart';
+import '../notifications/notification_service.dart';
+import '../notifications/notification_model.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -126,6 +128,12 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
         
         if (result['success'] == true) {
           TopNotification.show(context, 'Registration Successful!', type: TopNotificationType.success);
+          // Add system notification
+          NotificationService().addNotification(
+            title: 'Welcome to YouNeed!',
+            message: 'Your account has been created successfully. Enjoy your shopping experience!',
+            type: NotificationType.general,
+          );
           Navigator.pushReplacementNamed(context, '/products');
         } else {
           _showError(result['message'] ?? 'Registration failed');

@@ -12,16 +12,41 @@ class AuthService {
   Future<Map<String, dynamic>> register({
     required String phone,
     required String pin,
+    String name = 'User', // Default name for now
   }) async {
-    // SIMULATION: Mock Registration
-    await Future.delayed(const Duration(seconds: 1)); // Simulate network delay
-    final token = 'mock_token_$phone';
-    await saveToken(token);
-    return {
-      'success': true,
-      'token': token,
-      'message': 'Simulation: Registration Successful!',
-    };
+    try {
+      final response = await http.post(
+        Uri.parse(ApiConfig.registerUrl),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'name': name,
+          'phone': phone,
+          'password': pin,
+        }),
+      );
+
+      if (response.statusCode == 201) {
+        final data = jsonDecode(response.body);
+        // After registration, usually we might want to login automatically or just return success
+        // Returning success for now
+        return {
+          'success': true,
+          'message': 'Registration Successful!',
+          'user': data,
+        };
+      } else {
+        final error = jsonDecode(response.body);
+        return {
+          'success': false,
+          'message': error['error'] ?? 'Registration failed',
+        };
+      }
+    } catch (e) {
+      return {
+        'success': false,
+        'message': 'Network error: ${e.toString()}',
+      };
+    }
   }
 
   /// Login user
@@ -30,27 +55,80 @@ class AuthService {
     required String phone,
     required String pin,
   }) async {
-    // SIMULATION: Mock Login
-    await Future.delayed(const Duration(seconds: 1)); // Simulate network delay
-    final token = 'mock_token_$phone';
-    await saveToken(token);
-    return {
-      'success': true,
-      'token': token,
-      'message': 'Simulation: Login Successful!',
-    };
+    try {
+      final response = await http.post(
+        Uri.parse(ApiConfig.loginUrl),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'phone': phone,
+          'password': pin,
+        }),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        final token = data['token'];
+        final userId = data['user_id'];
+        
+        await saveToken(token);
+        if (userId != null) {
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setString(_userIdKey, userId);
+        }
+        
+        return {
+          'success': true,
+          'token': token,
+          'message': 'Login Successful!',
+        };
+      } else {
+        final error = jsonDecode(response.body);
+        return {
+          'success': false,
+          'message': error['error'] ?? 'Invalid phone or PIN',
+        };
+      }
+    } catch (e) {
+      return {
+        'success': false,
+        'message': 'Network error: ${e.toString()}',
+      };
+    }
   }
 
-  /// Send OTP to phone (Mocked)
+  /// Send OTP to phone
   Future<bool> sendOtp(String phone) async {
-    await Future.delayed(const Duration(seconds: 1)); // Simulate network delay
-    return true;
+    try {
+      final response = await http.post(
+        Uri.parse(ApiConfig.otpSendUrl),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'phone': phone}),
+      );
+      return response.statusCode == 200;
+    } catch (e) {
+      return false;
+    }
   }
 
-  /// Verify OTP (Mocked)
+  /// Verify OTP
   Future<bool> verifyOtp(String phone, String otp) async {
-    await Future.delayed(const Duration(seconds: 1)); // Simulate network delay
-    return true; // Accept any OTP
+    try {
+      final response = await http.post(
+        Uri.parse(ApiConfig.otpVerifyUrl),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'phone': phone,
+          'code': otp,
+        }),
+      );
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        return data['verified'] == true;
+      }
+      return false;
+    } catch (e) {
+      return false;
+    }
   }
 
   /// Save JWT token to local storage

@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
+import 'dart:async';
 import 'notification_model.dart';
+import '../services/order_service.dart';
 
 /// Singleton service that manages all in-app notifications.
 /// Uses ValueNotifier so AppBar badges can listen reactively.
@@ -9,33 +11,17 @@ class NotificationService {
   factory NotificationService() => _instance;
 
   final List<NotificationModel> _notifications = [];
+  Timer? _reminderTimer;
+
+  /// Callback to trigger a UI alert (toast) from outside the service.
+  void Function(String message)? onAlert;
 
   /// A ValueNotifier that broadcasts the current unread count.
   /// AppBar icons listen to this to show/hide badges without rebuilding.
-  final ValueNotifier<int> unreadCountNotifier = ValueNotifier<int>(3); // Start with 3 mocked
+  final ValueNotifier<int> unreadCountNotifier = ValueNotifier<int>(0); // Start with 0
 
   NotificationService._internal() {
-    // Add some initial mock notifications for demonstration
-    _notifications.add(NotificationModel(
-      id: 'mock_1',
-      title: 'Welcome to Elite Shop!',
-      message: 'Explore our curated collection of luxury items.',
-      timestamp: DateTime.now().subtract(const Duration(hours: 2)),
-    ));
-    _notifications.add(NotificationModel(
-      id: 'mock_2',
-      title: 'Payment Reminder',
-      message: 'Your installment for "Auro Milk" is due in 3 days.',
-      timestamp: DateTime.now().subtract(const Duration(hours: 5)),
-      type: NotificationType.paymentReminder,
-    ));
-    _notifications.add(NotificationModel(
-      id: 'mock_3',
-      title: 'Order Delivered',
-      message: 'Your order #VN882 has been delivered successfully.',
-      timestamp: DateTime.now().subtract(const Duration(days: 1)),
-      type: NotificationType.orderUpdate,
-    ));
+    // Initial notifications can be added here from a persistent store or backend
   }
 
   /// All notifications, newest first.
@@ -91,6 +77,44 @@ class NotificationService {
     Future.delayed(delay, () {
       addNotification(title: title, message: message, type: type);
     });
+  }
+
+  /// Start a recurring reminder every 15 seconds for a specific payment.
+  void startPaymentReminders({
+    required String orderId,
+    required String amount,
+  }) {
+    _reminderTimer?.cancel();
+    _reminderTimer = Timer.periodic(const Duration(seconds: 15), (timer) {
+      // Check if order is still due
+      final orders = OrderService().orders;
+      final order = orders.where((o) => o.id == orderId).firstOrNull;
+      
+      if (order != null && order.status != 'due') {
+        stopReminders();
+        return;
+      }
+
+      final message = 'Payment of ৳$amount for Order #$orderId is due! Please pay now.';
+      
+      // Add to persistent list
+      addNotification(
+        title: 'PAYMENT DUE',
+        message: message,
+        type: NotificationType.paymentReminder,
+      );
+
+      // Trigger UI alert if listener is set
+      if (onAlert != null) {
+        onAlert!(message);
+      }
+    });
+  }
+
+  /// Stop all recurring reminders.
+  void stopReminders() {
+    _reminderTimer?.cancel();
+    _reminderTimer = null;
   }
 
   void _updateUnreadCount() {

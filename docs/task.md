@@ -1,0 +1,36 @@
+# Task: Fix Login and Register with OTP
+
+- [x] Research and Plan
+    - [x] Analyze current auth service implementation
+    - [x] Analyze current otp service implementation
+    - [x] Analyze mobile app auth flow
+    - [x] Identify discrepancy between frontend and backend
+- [x] Backend Implementation
+    - [x] Update `auth` service models and repository for `Phone` support
+    - [x] Update `auth` service handlers for `Phone`-based registration and login
+    - [x] Add OTP verification check in `auth` registration (optional but good)
+- [x] Frontend Implementation
+    - [x] Update `mobile_app` `AuthService` to use real API calls
+    - [x] Ensure `RegisterScreen` and `LoginScreen` correctly handle the API responses
+- [ ] Verification [/]
+    - [x] Test Backend API flow with script
+    - [ ] Test End-to-End flow in mobile app
+- [x] Non-Docker Support
+    - [x] Create script to run services locally
+    - [x] Document OTP location for user
+- [x] Notification Fix
+    - [x] Remove default mock notifications from `NotificationService`
+    - [x] Reset initial unread count to 0
+- [x] Notification Improvement
+    - [x] Add welcome notification on registration
+    - [x] Add login success notification
+    - [x] Improve `TopNotification` robustness for Web
+    - [x] Implement periodic payment reminders (15s interval)
+    - [x] Ensure reminders stop automatically when status is 'paid'
+    - [x] Fix compilation and runtime Overlay errors
+- [x] Project Deliverables
+    - [x] Comprehensive README with setup guide
+    - [x] Product Backlog artifact
+    - [x] Bug Report artifact
+    - [x] Detailed Project Report (Requirements, Design, Analysis)
+    - [x] Presentation Slides Outline

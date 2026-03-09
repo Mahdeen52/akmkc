@@ -3,6 +3,7 @@ import 'package:dashboard/bnpl/bnpl_plans_screen.dart';
 import 'package:dashboard/storefront/application/interfaces/product_item_repository.dart';
 import 'package:dashboard/storefront/entities/product_item.dart';
 import 'package:dashboard/notifications/notification_service.dart';
+import 'package:dashboard/notifications/notification_model.dart';
 import '../widgets/top_notification.dart';
 import '../services/credit_service.dart';
 import '../theme_provider.dart';
@@ -98,6 +99,12 @@ class _ProductListScreenState extends State<ProductListScreen> {
         context,
         '${product.name} added to cart',
         type: TopNotificationType.success,
+      );
+      // Add persistent notification
+      NotificationService().addNotification(
+        title: 'Item Added to Cart',
+        message: '${product.name} has been added to your curated collection.',
+        type: NotificationType.general,
       );
     }
   }
